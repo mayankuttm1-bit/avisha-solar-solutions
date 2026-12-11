@@ -288,14 +288,17 @@ input[type="range"].solar-slider::-moz-range-thumb {
 .faq-answer {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 0;
+  transition: grid-template-rows 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
 }
 
 .faq-item.open .faq-answer {
   grid-template-rows: 1fr;
+  opacity: 1;
 }
 
 .faq-answer-inner {
+  min-height: 0;
   overflow: hidden;
 }
 
