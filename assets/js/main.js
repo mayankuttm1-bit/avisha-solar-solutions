@@ -185,6 +185,7 @@ function initSolarCalculator() {
   const billSlider = document.getElementById('calc-bill-slider');
   const billDisplay = document.getElementById('calc-bill-display');
   const typeBtns = document.querySelectorAll('.calc-type-btn');
+  const presetBtns = document.querySelectorAll('.calc-preset-btn');
 
   const outKw = document.getElementById('calc-kw');
   const outArea = document.getElementById('calc-area');
@@ -203,9 +204,22 @@ function initSolarCalculator() {
 
   const formatINR = (num) => '₹' + Math.round(num).toLocaleString('en-IN');
 
+  const syncPresetHighlight = (val) => {
+    presetBtns.forEach((btn) => {
+      if (parseInt(btn.dataset.bill, 10) === val) {
+        btn.classList.remove('bg-slate-100', 'text-slate-700');
+        btn.classList.add('bg-amber-100', 'text-amber-800');
+      } else {
+        btn.classList.remove('bg-amber-100', 'text-amber-800');
+        btn.classList.add('bg-slate-100', 'text-slate-700');
+      }
+    });
+  };
+
   const calculate = () => {
     const monthlyBill = parseInt(billSlider.value, 10);
     billDisplay.textContent = formatINR(monthlyBill);
+    syncPresetHighlight(monthlyBill);
 
     // Ghaziabad tariff ~ Rs 7.5/unit; 1 kW generates ~120 units/month => ~Rs 900/month savings per kW
     let recommendedKw = Math.max(1, Math.round(monthlyBill / 900));
@@ -229,13 +243,12 @@ function initSolarCalculator() {
 
     // PM Surya Ghar Central + UPNEDA State Subsidy (Residential Only)
     let subsidy = 0;
-    let subsidyNote = 'Commercial Tax Benefit: 40% Accelerated Depreciation';
+    let subsidyNote = '(40% Tax Depreciation)';
     if (propertyType === 'residential') {
       if (recommendedKw === 1) subsidy = 30000 + 15000;
       else if (recommendedKw === 2) subsidy = 60000 + 30000;
       else subsidy = 78000 + 30000; // Rs 78,000 Central + up to Rs 30,000 UP State (UPNEDA)
-      subsidyNote = 'Includes ₹78,000 PM Surya Ghar + ₹30,000 UP State';
-      if (recommendedKw === 2) subsidyNote = 'Includes ₹60,000 Central + ₹30,000 UP State';
+      subsidyNote = '(PM Surya Ghar + UP)';
     }
 
     const netCost = Math.max(0, grossCost - subsidy);
@@ -248,7 +261,7 @@ function initSolarCalculator() {
     outKw.textContent = `${recommendedKw} kW`;
     outArea.textContent = `${roofArea.toLocaleString('en-IN')} sq.ft.`;
     outGross.textContent = formatINR(grossCost);
-    outSubsidy.textContent = propertyType === 'residential' ? `- ${formatINR(subsidy)}` : '₹0 (Tax Savings)';
+    outSubsidy.textContent = propertyType === 'residential' ? `- ${formatINR(subsidy)}` : '₹0';
     if (outSubsidyNote) outSubsidyNote.textContent = subsidyNote;
     outNet.textContent = formatINR(netCost);
     outMonthlySave.textContent = `${formatINR(monthlySavings)}/mo`;
@@ -262,6 +275,13 @@ function initSolarCalculator() {
   };
 
   billSlider.addEventListener('input', calculate);
+
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      billSlider.value = btn.dataset.bill;
+      calculate();
+    });
+  });
 
   typeBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
